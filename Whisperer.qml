@@ -1525,9 +1525,12 @@ PluginComponent {
     // ── Bottom-center recording overlay ───────────────────────────────────
 
     readonly property var focusedScreen: {
-        if (typeof CompositorService !== "undefined" && CompositorService.getFocusedScreenName())
-            return CompositorService.getFocusedScreen() || root.parentScreen
-        return root.parentScreen
+        const focusedName = typeof CompositorService !== "undefined" && typeof CompositorService.getFocusedScreenName === "function"
+            ? CompositorService.getFocusedScreenName() : ""
+        if (!focusedName)
+            return root.parentScreen
+
+        return Quickshell.screens.find(screen => screen.name === focusedName) ?? root.parentScreen
     }
 
     PanelWindow {
