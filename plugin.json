@@ -11,7 +11,7 @@
     "component": "./Whisperer.qml",
     "icon": "mic",
     "settings": "./WhispererSettings.qml",
-    "requires_dms": ">=1.0.0",
+    "requires_dms": ">=2.0.0",
     "requires": ["pw-record", "ffmpeg", "wtype", "curl", "flock"],
     "permissions": ["settings_read", "settings_write", "process"]
 }

@@ -5,6 +5,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 PluginSettings {
     id: settingsRoot
@@ -271,7 +272,7 @@ PluginSettings {
             visible: secret.description !== ""
         }
 
-        DankTextField {
+        DTextField {
             id: textField
             width: parent.width
             placeholderText: secret.placeholder
@@ -305,7 +306,7 @@ PluginSettings {
                 color: Theme.surfaceText
             }
 
-            DankActionButton {
+            DActionButton {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "refresh"
@@ -337,7 +338,7 @@ PluginSettings {
                 radius: Theme.cornerRadius
                 color: Theme.surfaceContainerHighest
 
-                DankIcon {
+                DIcon {
                     id: engineIcon
                     anchors.left: parent.left
                     anchors.leftMargin: Theme.spacingM
@@ -432,7 +433,7 @@ PluginSettings {
                     anchors.verticalCenterOffset: modelRow.downloading ? -7 : 0
                     spacing: Theme.spacingM
 
-                    DankIcon {
+                    DIcon {
                         name: modelRow.downloading ? "downloading" : (modelRow.active ? "radio_button_checked" : (modelRow.installed ? "radio_button_unchecked" : "cloud_download"))
                         size: Theme.iconSize
                         color: (modelRow.active || modelRow.downloading) ? Theme.primary : Theme.surfaceVariantText
@@ -499,7 +500,7 @@ PluginSettings {
                     anchors.verticalCenterOffset: modelRow.downloading ? -7 : 0
                     spacing: Theme.spacingXS
 
-                    DankActionButton {
+                    DActionButton {
                         visible: !modelRow.installed && !modelRow.downloading
                         iconName: "download"
                         tooltipText: "Download"
@@ -508,7 +509,7 @@ PluginSettings {
                         onClicked: settingsRoot.downloadModel(modelRow.modelData)
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         visible: modelRow.downloading
                         iconName: "close"
                         tooltipText: "Cancel download"
@@ -517,7 +518,7 @@ PluginSettings {
                         onClicked: settingsRoot.cancelDownload(modelRow.modelData)
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         visible: modelRow.installed && !modelRow.active
                         iconName: "delete"
                         tooltipText: "Delete model file"
@@ -588,7 +589,7 @@ PluginSettings {
                     anchors.verticalCenterOffset: fwRow.downloading ? -7 : 0
                     spacing: Theme.spacingM
 
-                    DankIcon {
+                    DIcon {
                         name: fwRow.downloading ? "downloading" : (fwRow.active ? "radio_button_checked" : (fwRow.installed ? "radio_button_unchecked" : "cloud_download"))
                         size: Theme.iconSize
                         color: (fwRow.active || fwRow.downloading) ? Theme.primary : Theme.surfaceVariantText
@@ -655,7 +656,7 @@ PluginSettings {
                     anchors.verticalCenterOffset: fwRow.downloading ? -7 : 0
                     spacing: Theme.spacingXS
 
-                    DankActionButton {
+                    DActionButton {
                         visible: !fwRow.installed && !fwRow.downloading
                         iconName: "download"
                         tooltipText: "Download"
@@ -664,7 +665,7 @@ PluginSettings {
                         onClicked: settingsRoot.fwDownload(fwRow.modelData)
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         visible: fwRow.downloading
                         iconName: "close"
                         tooltipText: "Cancel download"
@@ -673,7 +674,7 @@ PluginSettings {
                         onClicked: settingsRoot.fwCancel(fwRow.modelData)
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         visible: fwRow.installed && !fwRow.downloading
                         iconName: "delete"
                         tooltipText: "Delete model files"
@@ -740,7 +741,7 @@ PluginSettings {
             visible: modelSelect.description !== ""
         }
 
-        DankDropdown {
+        DDropdown {
             width: parent.width
             enableFuzzySearch: true
             maxPopupHeight: 440
@@ -805,7 +806,7 @@ PluginSettings {
             wrapMode: Text.WordWrap
         }
 
-        DankDropdown {
+        DDropdown {
             width: parent.width
             currentValue: backendSelect.value
             options: backendSelect.options
@@ -1476,7 +1477,7 @@ PluginSettings {
             radius: Theme.cornerRadius
             color: Qt.alpha(Theme.warning, 0.15)
 
-            DankIcon {
+            DIcon {
                 id: warnIcon
                 name: "warning"
                 size: Theme.iconSize - 4
@@ -1556,7 +1557,7 @@ PluginSettings {
             wrapMode: Text.WordWrap
         }
 
-        // DankTabBar draws its underline ~10px below its own height, outside
+        // DTabBar draws its underline ~10px below its own height, outside
         // its layout bounds, so the column reserves no space for it. Wrap it
         // so the card leaves room for the underline plus a margin before the
         // provider fields below.
@@ -1564,7 +1565,7 @@ PluginSettings {
             width: parent.width
             height: providerTabs.height + Theme.spacingL
 
-            DankTabBar {
+            DTabBar {
                 id: providerTabs
                 width: Math.min(320, parent.width)
                 model: [
