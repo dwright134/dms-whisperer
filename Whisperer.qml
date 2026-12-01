@@ -1524,10 +1524,19 @@ PluginComponent {
 
     // ── Bottom-center recording overlay ───────────────────────────────────
 
+    readonly property var focusedScreen: {
+        const focusedName = typeof CompositorService !== "undefined" && typeof CompositorService.getFocusedScreenName === "function"
+            ? CompositorService.getFocusedScreenName() : ""
+        if (!focusedName)
+            return root.parentScreen
+
+        return Quickshell.screens.find(screen => screen.name === focusedName) ?? root.parentScreen
+    }
+
     PanelWindow {
         id: overlayWindow
         visible: root.overlayWindowVisible
-        screen: root.parentScreen
+        screen: root.focusedScreen
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
