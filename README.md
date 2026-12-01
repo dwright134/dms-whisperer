@@ -25,7 +25,7 @@ right-click pill / popout Record button / IPC / your keybind
 
 ## Requirements
 
-- **DMS** ≥ 2.0.0 (the host shell). For DMS 1.x, use [Whisperer v0.5.4](https://github.com/dwright134/dms-whisperer/releases/tag/v0.5.4).
+- **DMS** ≥ 2.0.0 (the host shell). For DMS 1.x, see [the pinned installation instructions](#pinning-whisperer-on-dms-1x).
 - **PipeWire** — `pw-record` (capture), `pw-cli` (echo-cancel), `pw-play` (sound cues)
 - **ffmpeg** — silence detection before transcription
 - **wtype** — types the transcript into the focused window
@@ -71,6 +71,21 @@ systemctl --user reload dms.service   # or: dms restart
 
 DMS watches the plugins folder, so it's usually picked up immediately; the reload guarantees it.
 Update later with `git -C ~/.config/dms/plugins/whisperer pull`.
+
+### Pinning Whisperer on DMS 1.x
+
+[Whisperer v0.5.4](https://github.com/dwright134/dms-whisperer/releases/tag/v0.5.4) is the last release that supports DMS 1.x. Install its source archive as a fixed snapshot so the DMS 1.x updater cannot pull the DMS 2.x release into your installation.
+
+If you installed Whisperer from the plugin browser, uninstall it there first. If you installed it manually, move the existing plugin folder outside the plugins directory. Download **Source code (tar.gz)** from the v0.5.4 release and run this from the download directory:
+
+```sh
+plugin_dir="${XDG_CONFIG_HOME:-$HOME/.config}/DankMaterialShell/plugins/whisperer"
+mkdir -p "$(dirname "$plugin_dir")"
+mkdir "$plugin_dir" &&
+  tar -xzf dms-whisperer-0.5.4.tar.gz --strip-components=1 -C "$plugin_dir"
+```
+
+Enable Whisperer in Settings → Plugins and keep the snapshot installed until you upgrade to DMS 2.x.
 
 ### After installing
 
