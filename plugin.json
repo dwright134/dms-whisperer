@@ -2,7 +2,7 @@
     "id": "whisperer",
     "name": "Whisperer",
     "description": "Voice dictation: records your voice, transcribes it locally with whisper.cpp or faster-whisper (or a cloud AI model), and types the result at the cursor",
-    "version": "0.5.4",
+    "version": "0.6.0",
     "author": "dwright",
     "screenshot": "https://raw.githubusercontent.com/dwright134/dms-whisperer/main/docs/popout.png",
     "screenshots": ["https://raw.githubusercontent.com/dwright134/dms-whisperer/main/docs/popout.png"],
@@ -11,7 +11,7 @@
     "component": "./Whisperer.qml",
     "icon": "mic",
     "settings": "./WhispererSettings.qml",
-    "requires_dms": ">=1.0.0",
+    "requires_dms": ">=2.0.0",
     "requires": ["pw-record", "ffmpeg", "wtype", "curl", "flock"],
     "permissions": ["settings_read", "settings_write", "process"]
 }
