@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Common
+import qs.DCommon.Widgets
 import qs.Services
-import qs.Widgets
 import qs.Modules.Plugins
 
 PluginComponent {
@@ -1465,7 +1465,7 @@ PluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
             }
 
-            DankIcon {
+            DIcon {
                 id: hIcon
                 visible: root.sttState !== "idle"
                 name: root.pillIcon()
@@ -1503,7 +1503,7 @@ PluginComponent {
                 anchors.horizontalCenter: parent.horizontalCenter
             }
 
-            DankIcon {
+            DIcon {
                 id: vIcon
                 visible: root.sttState !== "idle"
                 name: root.pillIcon()
@@ -1657,7 +1657,7 @@ PluginComponent {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                DankIcon {
+                DIcon {
                     visible: root.aiSession
                     name: "auto_awesome"
                     size: Theme.iconSize - 8
@@ -1715,7 +1715,7 @@ PluginComponent {
                 spacing: Theme.spacingS
                 visible: !root.overlayActive && root.sttState !== "aiError" && root.doneKind.length > 0
 
-                DankIcon {
+                DIcon {
                     name: root.doneKind === "ok" ? "check_circle" : "error"
                     size: Theme.iconSize
                     color: root.doneKind === "ok" ? Theme.primary : Theme.warning
@@ -1746,7 +1746,7 @@ PluginComponent {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: Theme.spacingXS
 
-                    DankIcon {
+                    DIcon {
                         name: "error"
                         size: Theme.iconSize
                         color: Theme.error
@@ -1779,7 +1779,7 @@ PluginComponent {
                     topPadding: Theme.spacingXS
 
                     // Fall back to local whisper (disabled if local isn't ready)
-                    DankButton {
+                    DButton {
                         text: "Use local"
                         iconName: "graphic_eq"
                         buttonHeight: 32
@@ -1788,7 +1788,7 @@ PluginComponent {
                     }
 
                     // Discard the recording
-                    DankButton {
+                    DButton {
                         text: "Cancel"
                         buttonHeight: 32
                         onClicked: root.cancelAiError()
@@ -1846,7 +1846,7 @@ PluginComponent {
                 Row {
                     spacing: Theme.spacingXS
 
-                    DankActionButton {
+                    DActionButton {
                         iconName: "settings"
                         iconColor: Theme.surfaceVariantText
                         buttonSize: 28
@@ -1858,7 +1858,7 @@ PluginComponent {
                         }
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         iconName: "delete_sweep"
                         iconColor: Theme.surfaceVariantText
                         buttonSize: 28
@@ -1917,7 +1917,7 @@ PluginComponent {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Theme.spacingS
 
-                        DankButton {
+                        DButton {
                             text: root.sttState === "preparing" ? "Cancel" : root.sttState === "recording" ? "Stop" : "Record"
                             iconName: root.sttState === "recording" ? "stop" : "mic"
                             buttonHeight: 36
@@ -1927,7 +1927,7 @@ PluginComponent {
                             onClicked: root.toggleRecording()
                         }
 
-                        DankActionButton {
+                        DActionButton {
                             iconName: "auto_awesome"
                             tooltipText: root.sttState === "recording"
                                          ? "Stop & transcribe with AI"
@@ -1952,7 +1952,7 @@ PluginComponent {
                     spacing: Theme.spacingXS
                     visible: !root.overlayActive
 
-                    DankIcon {
+                    DIcon {
                         id: hintIcon
                         name: "mouse"
                         size: Theme.fontSizeSmall + 2
@@ -1994,7 +1994,7 @@ PluginComponent {
                         wrapMode: Text.Wrap
                     }
 
-                    DankListView {
+                    DListView {
                         anchors.fill: parent
                         anchors.margins: Theme.spacingS
                         clip: true
@@ -2048,7 +2048,7 @@ PluginComponent {
                                 }
                             }
 
-                            DankActionButton {
+                            DActionButton {
                                 id: retypeButton
                                 iconName: "keyboard"
                                 tooltipText: "Type at cursor"

@@ -4,8 +4,7 @@ Voice dictation for Linux: records your voice, transcribes it **locally** with w
 and types the result wherever your cursor is focused (plus copies it to the clipboard). Optional
 cloud AI transcription cleans up and formats in one pass.
 
-Built as a [DankMaterialShell](https://danklinux.com) (quickshell) bar-widget plugin for
-niri/Wayland.
+Built as a [DMS](https://duxlabs.dev) bar widget for niri/Wayland.
 
 <p align="center">
   <img src="docs/popout.png" alt="Whisperer popout — status, Record/AI buttons, and recent transcripts" width="360">
@@ -26,7 +25,7 @@ right-click pill / popout Record button / IPC / your keybind
 
 ## Requirements
 
-- **DankMaterialShell** ≥ 1.0.0 (the host shell)
+- **DMS** ≥ 2.0.0 (the host shell). For DMS 1.x, use [Whisperer v0.5.4](https://github.com/dwright134/dms-whisperer/releases/tag/v0.5.4).
 - **PipeWire** — `pw-record` (capture), `pw-cli` (echo-cancel), `pw-play` (sound cues)
 - **ffmpeg** — silence detection before transcription
 - **wtype** — types the transcript into the focused window
@@ -55,7 +54,7 @@ Install straight from within DMS — no manual file management, and updates are 
 - **In-app**: DMS Settings → **Plugins** → **Browse**, find *Whisperer*, and install.
 - **CLI**: `dms plugins install whisperer`
 
-This clones the plugin into `~/.config/DankMaterialShell/plugins/` and wires it up automatically.
+This clones the plugin into `~/.config/dms/plugins/` and wires it up automatically.
 Update later with `dms plugins update whisperer`; remove with `dms plugins uninstall whisperer`.
 
 ### Manual (git clone)
@@ -65,13 +64,13 @@ so no symlink or subfolder juggling:
 
 ```fish
 git clone https://github.com/dwright134/dms-whisperer.git \
-  ~/.config/DankMaterialShell/plugins/whisperer
+  ~/.config/dms/plugins/whisperer
 
 systemctl --user reload dms.service   # or: dms restart
 ```
 
 DMS watches the plugins folder, so it's usually picked up immediately; the reload guarantees it.
-Update later with `git -C ~/.config/DankMaterialShell/plugins/whisperer pull`.
+Update later with `git -C ~/.config/dms/plugins/whisperer pull`.
 
 ### After installing
 
