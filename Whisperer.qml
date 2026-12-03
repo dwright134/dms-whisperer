@@ -709,9 +709,16 @@ PluginComponent {
         levelHistory = levelHistory.slice(1).concat([Math.max(0, Math.min(1, (db + 50) / 40))])
         if (sttState !== "recording")
             return
-        // Floor drops instantly on quieter samples, creeps up otherwise
-        noiseFloor = peak < noiseFloor ? peak : Math.min(peak, noiseFloor * 1.02 + 2)
-        if (peak > Math.max(250, noiseFloor * 3)) {
+        // Floor drops instantly on quieter samples and creeps up only on
+        // non-voice chunks: letting it rise during speech makes it catch up
+        // with the voice, which then reads as silence and trips the auto-stop
+        // mid-sentence. The cap keeps the voice threshold below normal speech.
+        const isVoice = peak > Math.max(250, noiseFloor * 3)
+        if (peak < noiseFloor)
+            noiseFloor = peak
+        else if (!isVoice)
+            noiseFloor = Math.min(peak, 1500, noiseFloor * 1.02 + 2)
+        if (isVoice) {
             voiceHeard = true
             lastVoiceAt = Date.now()
         } else if (autoStopEnabled && voiceHeard
