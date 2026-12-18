@@ -19,7 +19,7 @@ PluginSettings {
         { name: "base.en", desc: "Good balance (default)", mb: 142, bytes: 147964211 },
         { name: "small.en", desc: "More accurate, ~3x slower", mb: 466, bytes: 487614201 },
         { name: "small", desc: "Multilingual — pair with Auto-detect", mb: 466, bytes: 487601967 },
-        { name: "medium.en", desc: "Most accurate, slow on this CPU", mb: 1500, bytes: 1528008539 }
+        { name: "medium.en", desc: "Most accurate, slow on this CPU", mb: 1500, bytes: 1533774781 }
     ]
 
     // Local transcription backends. Descriptions surface the trade-off; the
@@ -402,6 +402,47 @@ PluginSettings {
             wrapMode: Text.WordWrap
         }
 
+            Rectangle {
+            visible: settingsRoot.downloadError.length > 0
+            width: parent.width
+            implicitHeight: downloadErrorRow.implicitHeight + Theme.spacingM
+            radius: Theme.cornerRadius
+            color: Qt.alpha(Theme.error, 0.12)
+            border.width: 1
+            border.color: Qt.alpha(Theme.error, 0.45)
+
+            Row {
+                id: downloadErrorRow
+                anchors.fill: parent
+                anchors.margins: Theme.spacingS
+                spacing: Theme.spacingS
+
+                DIcon {
+                    name: "error_outline"
+                    size: Theme.iconSize - 4
+                    color: Theme.error
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                StyledText {
+                    width: parent.width - (Theme.iconSize - 4) - 28 - Theme.spacingS * 2
+                    text: settingsRoot.downloadError
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.error
+                    wrapMode: Text.WordWrap
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                DActionButton {
+                    iconName: "close"
+                    tooltipText: "Dismiss"
+                    buttonSize: 28
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: settingsRoot.downloadError = ""
+                }
+            }
+        }
+
         Repeater {
             model: settingsRoot.catalog
 
@@ -556,6 +597,47 @@ PluginSettings {
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.surfaceVariantText
             wrapMode: Text.WordWrap
+        }
+
+        Rectangle {
+            visible: settingsRoot.downloadError.length > 0
+            width: parent.width
+            implicitHeight: errorRow.implicitHeight + Theme.spacingM
+            radius: Theme.cornerRadius
+            color: Qt.alpha(Theme.error, 0.12)
+            border.width: 1
+            border.color: Qt.alpha(Theme.error, 0.45)
+
+            Row {
+                id: errorRow
+                anchors.fill: parent
+                anchors.margins: Theme.spacingS
+                spacing: Theme.spacingS
+
+                DIcon {
+                    name: "error_outline"
+                    size: Theme.iconSizeSmall
+                    color: Theme.error
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                StyledText {
+                    width: parent.width - Theme.iconSizeSmall - 28 - Theme.spacingS * 2
+                    text: settingsRoot.downloadError
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.error
+                    wrapMode: Text.WordWrap
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                DActionButton {
+                    iconName: "close"
+                    tooltipText: "Dismiss"
+                    buttonSize: 28
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: settingsRoot.downloadError = ""
+                }
+            }
         }
 
         Repeater {
@@ -922,6 +1004,7 @@ PluginSettings {
     property var downloadPercent: ({})
     property var cancelling: ({})
     property string activeModelPath: ""
+    property string downloadError: ""
 
     function modelFile(name) {
         return "ggml-" + name + ".bin"
@@ -973,7 +1056,21 @@ PluginSettings {
                         })
     }
 
+    function formatDownloadError(name, code, out) {
+        const line = (out || "").trim().split("\n").find(l => l.indexOf("size-mismatch:") === 0)
+        if (code === 3 && line) {
+            const parts = line.split(":")
+            const actual = parts[1] || "?"
+            const expected = parts[2] || "?"
+            return name + " download rejected: got " + actual + " bytes, expected " + expected + " bytes (upstream model file may have changed)"
+        }
+        return code === 3
+            ? name + " download was corrupted (size mismatch) — please retry"
+            : "Download of " + name + " failed"
+    }
+
     function downloadModel(model) {
+        downloadError = ""
         const updated = Object.assign({}, downloadPercent)
         updated[model.name] = -1
         downloadPercent = updated
@@ -983,9 +1080,11 @@ PluginSettings {
                         ["sh", "-c",
                          // Reject a truncated/garbage download (e.g. a 200 that
                          // returns an error page) before it lands as a real model
-                         // and whisper fails later with a cryptic error.
-                         "mkdir -p \"$(dirname \"$1\")\" && curl -L -sS -f -o \"$1.part\" \"$2\" && " +
-                         "if [ -n \"$3\" ] && [ \"$(stat -c %s \"$1.part\" 2>/dev/null)\" != \"$3\" ]; then echo size-mismatch; exit 3; fi && " +
+                         // and whisper fails later with a cryptic error. Remove
+                         // .part synchronously so closing Settings cannot orphan it.
+                         "mkdir -p \"$(dirname \"$1\")\" && curl -L -sS -f --connect-timeout 15 --speed-limit 1024 --speed-time 30 -o \"$1.part\" \"$2\" && " +
+                         "actual=$(stat -c %s \"$1.part\" 2>/dev/null || echo 0) && " +
+                         "if [ -n \"$3\" ] && [ \"$actual\" != \"$3\" ]; then echo \"size-mismatch:$actual:$3\"; rm -f \"$1.part\"; exit 3; fi && " +
                          "mv \"$1.part\" \"$1\"",
                          "_", path, hfBase + modelFile(model.name), String(model.bytes || "")],
                         (out, code) => {
@@ -1002,10 +1101,10 @@ PluginSettings {
                             } else if (!wasCancelled) {
                                 Proc.runCommand("whisperer.cleanupPart." + model.name,
                                                 ["rm", "-f", path + ".part"], () => {})
+                                const msg = formatDownloadError(model.name, code, out)
+                                downloadError = msg
                                 if (typeof ToastService !== "undefined")
-                                    ToastService.showError(code === 3
-                                        ? model.name + " download was corrupted (size mismatch) — please retry"
-                                        : "Download of " + model.name + " failed")
+                                    ToastService.showError(msg)
                             }
                             refresh()
                         },
@@ -1016,8 +1115,11 @@ PluginSettings {
         const c = Object.assign({}, cancelling)
         c[model.name] = true
         cancelling = c
+        // Keep the literal ".part" path out of sh's argv so pkill -f cannot
+        // match and kill this cleanup shell before rm -f runs.
         Proc.runCommand("whisperer.cancel." + model.name,
-                        ["sh", "-c", "pkill -f '" + downloadProbe(model.name) + "'; rm -f '" + modelFullPath(model.name) + ".part'"],
+                        ["sh", "-c", "pkill -f \"$2\"; rm -f \"$1.part\"",
+                         "_", modelFullPath(model.name), downloadProbe(model.name)],
                         (out, code) => {
                             const done = Object.assign({}, downloadPercent)
                             delete done[model.name]
@@ -1199,8 +1301,11 @@ PluginSettings {
         const c = Object.assign({}, fwCancelling)
         c[model.name] = true
         fwCancelling = c
+        // Keep the literal ".part" path out of sh's argv so pkill -f cannot
+        // match and kill this cleanup shell before rm -rf runs.
         Proc.runCommand("whisperer.fw.cancel." + model.name,
-                        ["sh", "-c", "pkill -f '" + fwProbe(model.name) + "'; rm -rf '" + fwModelDir(model.name) + ".part'"],
+                        ["sh", "-c", "pkill -f \"$2\"; rm -rf \"$1.part\"",
+                         "_", fwModelDir(model.name), fwProbe(model.name)],
                         (out, code) => {
                             const done = Object.assign({}, fwDownloadPercent)
                             delete done[model.name]
@@ -1311,11 +1416,15 @@ PluginSettings {
                     settingsRoot.downloadPercent = updated
                     continue
                 }
-                const partPath = settingsRoot.modelFullPath(name) + ".part"
+                const basePath = settingsRoot.modelFullPath(name)
+                const partPath = basePath + ".part"
+                // Keep the literal ".part" path out of sh's argv so pgrep -fc
+                // never matches this polling shell and masks an orphaned file.
                 Proc.runCommand("whisperer.progress." + name,
                                 ["sh", "-c",
-                                 "stat -c %s '" + partPath + "' 2>/dev/null || echo 0; " +
-                                 "pgrep -fc '" + settingsRoot.downloadProbe(name) + "' 2>/dev/null || echo 0"],
+                                 "stat -c %s \"$1.part\" 2>/dev/null || echo 0; " +
+                                 "pgrep -fc \"$2\" 2>/dev/null || echo 0",
+                                 "_", basePath, settingsRoot.downloadProbe(name)],
                                 (out, code) => {
                                     if (settingsRoot.downloadPercent[name] === undefined)
                                         return
@@ -1368,11 +1477,14 @@ PluginSettings {
                     settingsRoot.fwDownloadPercent = updated
                     continue
                 }
-                const binPath = settingsRoot.fwModelDir(name) + ".part/model.bin"
+                const modelDir = settingsRoot.fwModelDir(name)
+                // Keep the literal ".part" path out of sh's argv so pgrep -fc
+                // never matches this polling shell and masks an orphaned dir.
                 Proc.runCommand("whisperer.fw.progress." + name,
                                 ["sh", "-c",
-                                 "stat -c %s '" + binPath + "' 2>/dev/null || echo 0; " +
-                                 "pgrep -fc '" + settingsRoot.fwProbe(name) + "' 2>/dev/null || echo 0"],
+                                 "stat -c %s \"$1.part/model.bin\" 2>/dev/null || echo 0; " +
+                                 "pgrep -fc \"$2\" 2>/dev/null || echo 0",
+                                 "_", modelDir, settingsRoot.fwProbe(name)],
                                 (out, code) => {
                                     if (settingsRoot.fwDownloadPercent[name] === undefined)
                                         return
