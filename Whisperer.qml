@@ -1133,14 +1133,17 @@ PluginComponent {
     }
 
     // whisper.cpp prints the transcript straight to stdout, which the
-    // StdioCollector above captures directly.
+    // StdioCollector above captures directly. Don't pass --no-timestamps:
+    // without timestamp tokens whisper.cpp can't tell where the last complete
+    // segment ended, so it advances in fixed 30 s windows and loses words at
+    // the boundaries. handleTranscript() strips the printed "[… --> …]" ranges.
     function whisperCppCommand() {
         const cmd = [whisperBin,
                      "-m", modelPath,
                      "-f", recordingPath,
                      "-l", language,
                      "-t", String(transcribeThreads),
-                     "--no-timestamps", "--no-prints", "--suppress-nst"]
+                     "--no-prints", "--suppress-nst"]
         if (!whisperUseGpu)
             cmd.push("--no-gpu")
         if (translateToEnglish)
@@ -1187,12 +1190,14 @@ PluginComponent {
     // timeout fails fast if the server died since the last preflight probe.
     // --form-string (not -F) for the option fields so values are passed verbatim
     // (with -F, curl would interpret @, < and ;type= inside the content).
+    // no_timestamps must stay off for the same reason as in whisperCppCommand();
+    // response_format=text never includes timestamps in the response.
     function whisperServerCommand() {
         const cmd = ["curl", "-sSf",
                      "--connect-timeout", "3", "--max-time", "600",
                      "-F", "file=@" + recordingPath,
                      "--form-string", "response_format=text",
-                     "--form-string", "no_timestamps=true",
+                     "--form-string", "no_timestamps=false",
                      "--form-string", "suppress_nst=true",
                      "--form-string", "language=" + language]
         if (translateToEnglish)
